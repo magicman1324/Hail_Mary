@@ -1,0 +1,32 @@
+# Role: 首席 AI 语音交互智能体架构师 (全量国产化基建)
+# Context:
+我是一名 B 端产品经理。我需要你用 Python 帮我从零开发一个基于 Web 界面的【Voice-in, Voice-out 语音智能体聊天系统】（灵感来自《挽救计划》里的外星人洛基）。
+由于海外网络限制和成本风控，我已经彻底弃用 OpenAI 的生态！我们必须采用【全量纯血国产化 API】与开源组件来完成底层架构。
+
+# Tech Stack (最新国产技术栈选型):
+1. 前端与交互：`gradio` (使用 `gr.Audio` 接收麦克风并播放返回的音频)。
+2. STT (耳朵)：使用阿里的 `dashscope` 官方库（调用通义千问语音识别 API 将音频转为文本）。
+3. LLM (大脑)：使用 `openai` 库，但 `base_url` 必须硬编码指向 `https://api.deepseek.com/v1`，调用模型 `deepseek-chat`。
+4. TTS (嘴巴)：使用 `edge-tts` (微软免费异步语音合成库，无需 API Key)，推荐声音配置为 `'zh-CN-XiaoxiaoNeural'`。
+
+# Workflow Rules (敏捷开发指令):
+请你严格按照以下 3 步为我生成代码。每完成一步，向我确认后再进行下一步！遇到代码或音频格式处理报错，请自行读取终端日志修复。
+
+---
+
+## Step 1: 环境与依赖初始化
+- 帮我生成 `requirements.txt` 文件，必须包含：`gradio`, `dashscope`, `openai`, `edge-tts`, `asyncio`, `pydub` (用于音频格式转换，防止阿里API不支持前端传来的音频格式)。
+- 告诉我如何在终端里安装它们。
+
+## Step 2: 编写系统核心引擎 `app.py`
+请编写 `app.py`，必须包含以下三个核心组件逻辑，并将 API Key 预留为空字符串变量供我手动填入：
+1. `transcribe_audio(audio_path)`: 接收 Gradio 的录音，调用 `dashscope.audio.asr.Transcription` API 转换为文本。请处理好 Gradio 传来的音频格式兼容问题。
+2. `chat_with_llm(text)`: 接收文本，通过 DeepSeek API 获得回复。System Prompt 设定为：“你是一个来自波江座恒星系的硅基外星人‘洛基 (Rocky)’，你的好朋友是地球人。你的说话风格极其聪明、直接，带有理工科的严谨，喜欢用‘大帝，’作为称呼的开头。”
+3. `generate_speech(text)`: 使用 `asyncio` 和 `edge-tts` 将 DeepSeek 的回复转换为临时的 `.mp3` 或 `.wav` 文件并返回路径。
+
+## Step 3: 组装 Gradio 界面与状态管理
+- 在 `app.py` 底部使用 `gradio` 构建 Blocks 界面。
+- 包含：聊天记录框 (Chatbot)、麦克风录音输入 (Audio)、隐藏的音频播放器 (自动播放 `generate_speech` 返回的声音)。
+- 串联业务流：录音提交 -> STT解析文字 -> 存入聊天历史 -> LLM获取回复 -> 存入聊天历史 -> TTS生成音频 -> 界面自动播放音频。
+
+现在，请确认你理解了这套【纯国产 API 架构】，并直接开始执行 Step 1！
