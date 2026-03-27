@@ -17,10 +17,34 @@ from openai import OpenAI
 import edge_tts
 
 # ============================
-# API 密钥配置（请手动填入）
+# API 密钥配置 - 安全读取
 # ============================
-DEEPSEEK_API_KEY = "sk-0ad16def6df0407185d3635b9abaf231"  # 从deepseek.txt读取
-DASHSCOPE_API_KEY = "sk-1f6b5e0d4c024ef5b5fecf7aacb97ae3"   # 从dashscope.txt读取
+def load_api_key(filename, default_key=""):
+    """
+    安全地从文件读取API密钥，如果文件不存在则返回默认值
+    """
+    try:
+        if os.path.exists(filename):
+            with open(filename, 'r') as f:
+                key = f.read().strip()
+                # 移除可能的注释和空白字符
+                lines = key.split('\n')
+                for line in lines:
+                    line = line.strip()
+                    if line and not line.startswith('#'):
+                        return line
+        return default_key
+    except Exception as e:
+        print(f"警告：无法读取 {filename}: {e}")
+        return default_key
+
+# 演示用的默认密钥（仅供演示，实际使用时需要替换）
+DEMO_DEEPSEEK_KEY = "sk-demo-key-replace-with-your-own"  # 仅供演示
+DEMO_DASHSCOPE_KEY = "sk-demo-key-replace-with-your-own"  # 仅供演示
+
+# 加载API密钥（优先从文件读取）
+DEEPSEEK_API_KEY = load_api_key("deepseek.txt", DEMO_DEEPSEEK_KEY)
+DASHSCOPE_API_KEY = load_api_key("dashscope.txt", DEMO_DASHSCOPE_KEY)
 
 # DeepSeek API 配置
 DEEPSEEK_BASE_URL = "https://api.deepseek.com/v1"
@@ -36,8 +60,8 @@ def transcribe_audio(audio_path):
     """
     接收 Gradio 的录音，调用阿里 Dashscope API 转换为文本
     """
-    if not DASHSCOPE_API_KEY or DASHSCOPE_API_KEY.startswith("sk-"):
-        raise ValueError("请正确配置阿里 Dashscope API Key")
+    if not DASHSCOPE_API_KEY or DASHSCOPE_API_KEY in ["sk-demo-key-replace-with-your-own", "sk-your_dashscope_api_key_here"]:
+        return "❌ 请配置阿里 Dashscope API Key\n请创建 dashscope.txt 文件并添加你的API密钥\n模板文件: dashscope.template.txt"
 
     # 设置 API Key
     dashscope.api_key = DASHSCOPE_API_KEY
@@ -73,8 +97,8 @@ def chat_with_llm(text):
     """
     接收文本，通过 DeepSeek API 获得回复
     """
-    if not DEEPSEEK_API_KEY or DEEPSEEK_API_KEY.startswith("sk-"):
-        raise ValueError("请正确配置 DeepSeek API Key")
+    if not DEEPSEEK_API_KEY or DEEPSEEK_API_KEY in ["sk-demo-key-replace-with-your-own", "sk-your_deepseek_api_key_here"]:
+        return "❌ 请配置 DeepSeek API Key\n请创建 deepseek.txt 文件并添加你的API密钥\n模板文件: deepseek.template.txt"
 
     try:
         # 初始化 OpenAI 客户端（指向 DeepSeek）
@@ -304,15 +328,74 @@ def create_interface():
 # ============================
 if __name__ == "__main__":
     # 验证 API Key
-    if DEEPSEEK_API_KEY.startswith("sk-") and len(DEEPSEEK_API_KEY) > 10:
-        print("✅ DeepSeek API Key 已配置")
-    else:
-        print("⚠️ 请检查 DeepSeek API Key 配置")
+    print("🔑 API密钥状态检查:")
+    print("-" * 40)
 
-    if DASHSCOPE_API_KEY.startswith("sk-") and len(DASHSCOPE_API_KEY) > 10:
-        print("✅ 阿里 Dashscope API Key 已配置")
+    # 检查DeepSeek密钥
+    if DEEPSEEK_API_KEY in ["sk-demo-key-replace-with-your-own", "sk-your_deepseek_api_key_here"] or len(DEEPSEEK_API_KEY) < 20:
+        print("❌ DeepSeek API Key: 未配置或使用演示密钥")
+        print("   请创建 deepseek.txt 文件并添加你的真实API密钥")
+        print("   模板文件: deepseek.template.txt")
     else:
-        print("⚠️ 请检查阿里 Dashscope API Key 配置")
+        print(f"✅ DeepSeek API Key: 已配置 ({DEEPSEEK_API_KEY[:8]}...)")
+
+    # 检查Dashscope密钥
+    if DASHSCOPE_API_KEY in ["sk-demo-key-replace-with-your-own", "sk-your_dashscope_api_key_here"] or len(DASHSCOPE_API_KEY) < 20:
+        print("❌ 阿里 Dashscope API Key: 未配置或使用演示密钥")
+        print("   请创建 dashscope.txt 文件并添加你的真实API密钥")
+        print("   模板文件: dashscope.template.txt")
+    else:
+        print(f"✅ 阿里 Dashscope API Key: 已配置 ({DASHSCOPE_API_KEY[:8]}...)")
+
+    # 检查模板文件是否存在
+    print("\n📁 配置文件检查:")
+    print("-" * 40)
+    if os.path.exists("deepseek.template.txt"):
+        print("✅ deepseek.template.txt: 存在")
+    else:
+        print("❌ deepseek.template.txt: 缺失")
+
+    if os.path.exists("dashscope.template.txt"):
+        print("✅ dashscope.template.txt: 存在")
+    else:
+        print("❌ dashscope.template.txt: 缺失")
+
+    # 检查是否已有真实密钥文件
+    print("\n📝 密钥文件状态:")
+    print("-" * 40)
+    if os.path.exists("deepseek.txt"):
+        print("✅ deepseek.txt: 已创建 (请确保包含真实API密钥)")
+    else:
+        print("❌ deepseek.txt: 未创建")
+        print("   请复制 deepseek.template.txt 为 deepseek.txt")
+        print("   并在其中添加你的真实DeepSeek API密钥")
+
+    if os.path.exists("dashscope.txt"):
+        print("✅ dashscope.txt: 已创建 (请确保包含真实API密钥)")
+    else:
+        print("❌ dashscope.txt: 未创建")
+        print("   请复制 dashscope.template.txt 为 dashscope.txt")
+        print("   并在其中添加你的真实Dashscope API密钥")
+
+    print("\n" + "=" * 50)
+
+    # 如果密钥无效，给出详细说明
+    if (DEEPSEEK_API_KEY in ["sk-demo-key-replace-with-your-own", "sk-your_deepseek_api_key_here"] or
+        DASHSCOPE_API_KEY in ["sk-demo-key-replace-with-your-own", "sk-your_dashscope_api_key_here"]):
+        print("\n🚨 重要: API密钥未正确配置!")
+        print("请按以下步骤操作:")
+        print("1. 获取DeepSeek API Key: https://platform.deepseek.com/")
+        print("2. 获取阿里Dashscope API Key: https://dashscope.aliyun.com/")
+        print("3. 复制 deepseek.template.txt 为 deepseek.txt")
+        print("4. 复制 dashscope.template.txt 为 dashscope.txt")
+        print("5. 在这两个文件中分别填入你的真实API密钥")
+        print("6. 重新启动程序")
+        print("\n程序将继续运行，但API调用将失败直到配置正确的密钥。")
+        print("=" * 50 + "\n")
+    else:
+        print("\n🎉 API密钥已正确配置!")
+        print("可以开始使用洛基语音智能体了!")
+        print("=" * 50 + "\n")
 
     # 创建并启动 Gradio 界面
     demo = create_interface()

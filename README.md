@@ -49,14 +49,50 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 2. 配置API密钥
+### 2. 配置API密钥（❗重要：安全配置）
 
-1. 获取DeepSeek API密钥：访问 [DeepSeek官网](https://platform.deepseek.com/)
-2. 获取阿里Dashscope API密钥：访问 [阿里云Dashscope控制台](https://dashscope.aliyun.com/)
+#### 方法一：使用模板文件（推荐）
+项目已包含模板文件，按以下步骤操作：
 
-3. 将密钥分别保存到对应文件：
-   - `deepseek.txt`: 只包含DeepSeek API Key（格式：sk-xxxxxxxx）
-   - `dashscope.txt`: 只包含Dashscope API Key
+1. **获取API密钥**：
+   - DeepSeek API密钥：[访问官网获取](https://platform.deepseek.com/)
+   - 阿里Dashscope API密钥：[访问控制台获取](https://dashscope.aliyun.com/)
+
+2. **创建密钥文件**：
+   ```bash
+   # 复制模板文件
+   cp deepseek.template.txt deepseek.txt
+   cp dashscope.template.txt dashscope.txt
+
+   # Windows系统使用：
+   copy deepseek.template.txt deepseek.txt
+   copy dashscope.template.txt dashscope.txt
+   ```
+
+3. **编辑密钥文件**：
+   - 打开 `deepseek.txt`，将 `sk-your_deepseek_api_key_here` 替换为你的真实DeepSeek API密钥
+   - 打开 `dashscope.txt`，将 `sk-your_dashscope_api_key_here` 替换为你的真实Dashscope API密钥
+
+#### 方法二：手动创建文件
+如果模板文件不存在，手动创建：
+
+1. **创建 deepseek.txt**：
+   ```txt
+   # 将以下内容替换为你的真实DeepSeek API密钥
+   sk-你的_deepseek_api_密钥
+   ```
+
+2. **创建 dashscope.txt**：
+   ```txt
+   # 将以下内容替换为你的真实Dashscope API密钥
+   sk-你的_dashscope_api_密钥
+   ```
+
+#### 🔒 安全提醒
+- ❗ **不要提交** `deepseek.txt` 和 `dashscope.txt` 到Git仓库
+- ✅ 这些文件已被 `.gitignore` 排除
+- ✅ 模板文件 `.template.txt` 可以安全提交
+- 🛡️ 真实密钥文件只保存在本地
 
 ### 3. 运行程序
 

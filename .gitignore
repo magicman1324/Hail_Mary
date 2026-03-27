@@ -53,6 +53,9 @@ Thumbs.db
 *.env
 .env.local
 .secrets/
+deepseek.txt
+dashscope.txt
+*.txt
 
 # Logs
 *.log
