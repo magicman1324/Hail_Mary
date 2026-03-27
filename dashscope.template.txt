@@ -1,0 +1,4 @@
+# 阿里 Dashscope API 密钥配置
+# 请将以下内容替换为你的真实API密钥，然后重命名为 dashscope.txt
+
+sk-your_dashscope_api_key_here

@@ -1,0 +1,4 @@
+# DeepSeek API 密钥配置
+# 请将以下内容替换为你的真实API密钥，然后重命名为 deepseek.txt
+
+sk-your_deepseek_api_key_here
